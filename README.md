@@ -43,6 +43,6 @@ Only the relay should be reachable over the LAN. Keep the browser endpoint on lo
 
 `make build` builds the Rust host, Go relay and ARMv7 viewer. `make check` runs the Rust and Go tests, ShellCheck and desktop entry validation. See [setup and testing](docs/setup.md) for dependencies and browser checks.
 
-## Release status
+## License
 
-Private development project. No open-source license has been selected. Third-party programs and fonts are not bundled.
+No open-source license has been selected. Third-party programs and fonts are not bundled.
