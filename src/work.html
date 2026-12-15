@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:,">
-<title>Folio · Live display</title>
+<title>Consola Ink · Live display</title>
 <style>
 body { margin:0; color:#111; background:#fff; overflow:hidden }
 main { position:absolute; left:10px; top:10px; font:16px/1.25 'Berkeley Mono Variable','DejaVu Sans Mono',monospace; font-variant-ligatures:none }
@@ -17,7 +17,7 @@ pre { font:inherit; margin:0; white-space:pre; display:inline-block; min-width:6
 </head>
 <body>
 <main aria-label="Read-only terminal display"><pre id="screen"></pre><span id="cursor" hidden></span></main>
-<p id="notice" role="status">Connecting to Folio · Work…</p>
+<p id="notice" role="status">Connecting to Consola Ink · Work…</p>
 <script>
 (function () {
   'use strict';
@@ -55,7 +55,7 @@ pre { font:inherit; margin:0; white-space:pre; display:inline-block; min-width:6
   function poll() {
     var req = new XMLHttpRequest();
     req.open('GET', '/screen', true);
-    req.setRequestHeader('X-Folio', '1');
+    req.setRequestHeader('X-Consola', '1');
     req.timeout = 4000;
     req.onreadystatechange = function () {
       if (req.readyState !== 4) return;

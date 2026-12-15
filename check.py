@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parent
-BIN = ROOT / "target/debug/folio"
+BIN = ROOT / "target/debug/consola"
 ART = ROOT / "target/preview"
 ART.mkdir(parents=True, exist_ok=True)
 
@@ -99,7 +99,7 @@ with sync_playwright() as playwright:
         assert page.request.get(url + "panes").status == 403
         assert (
             page.request.get(
-                url + "panes", headers={"Host": "invalid.test", "X-Folio": "1"}
+                url + "panes", headers={"Host": "invalid.test", "X-Consola": "1"}
             ).status
             == 403
         )

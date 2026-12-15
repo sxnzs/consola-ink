@@ -1,5 +1,5 @@
 [package]
-name = "folio"
+name = "consola"
 version = "0.1.0"
 edition = "2024"
 description = "A read-only E Ink display for a persistent Linux terminal"

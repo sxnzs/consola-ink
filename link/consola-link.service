@@ -1,0 +1,17 @@
+[Unit]
+Description=Consola Ink paired Kindle display
+Wants=consola-work.service
+After=consola-work.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+WorkingDirectory=%h/.local/share/consola
+EnvironmentFile=%h/.local/share/consola/host.conf
+ExecStart=%h/.local/share/consola/runtime/consola-link serve $CONSOLA_LISTEN
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

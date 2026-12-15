@@ -99,13 +99,13 @@ pub async fn run() -> io::Result<()> {
         return Err(io::Error::other("Expected a private XDG_RUNTIME_DIR"));
     }
     let listener = TcpListener::bind(ADDRESS).await?;
-    let socket = format!("unix:{}/folio-{}.sock", runtime.display(), process::id());
+    let socket = format!("unix:{}/consola-{}.sock", runtime.display(), process::id());
     let mut terminal = Command::new("kitty")
         .args([
             "--config",
             "NONE",
             "--title",
-            "Folio · Work",
+            "Consola Ink · Work",
             "--listen-on",
             &socket,
             "-o",
@@ -125,7 +125,7 @@ pub async fn run() -> io::Result<()> {
         ])
         .spawn()?;
     let app = router(Display::Kitty(socket));
-    eprintln!("Type in Folio · Work. Read-only mirror: http://{ADDRESS}/");
+    eprintln!("Type in Consola Ink · Work. Read-only mirror: http://{ADDRESS}/");
     tokio::select! {
         result = axum::serve(listener, app).into_future() => result,
         result = terminal.wait() => {

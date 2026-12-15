@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=Folio
+Name=Consola Ink
 Comment=Resume your Kindle terminal session
-Exec=folio
-Icon=utilities-terminal
+Exec=consola
+Icon=consola
 Terminal=false
 Categories=System;TerminalEmulator;
 StartupNotify=false

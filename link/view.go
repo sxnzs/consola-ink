@@ -106,7 +106,7 @@ func view(client *http.Client, url string) error {
 	g := geometry()
 	tag := ""
 	offline := false
-	fmt.Print("\x1b[2J\x1b[HFolio · Connecting to the NUC…")
+	fmt.Print("\x1b[2J\x1b[HConsola Ink · Connecting to the NUC…")
 	defer fmt.Print("\x1b[?7h\x1b[?25h")
 	for {
 		data, next, err := fetch(client, url, tag)
@@ -114,7 +114,7 @@ func view(client *http.Client, url string) error {
 		delay := 350 * time.Millisecond
 		if err != nil {
 			if !offline {
-				fmt.Print("\x1b[?25l\x1b[2J\x1b[HFolio · Waiting for the NUC\r\n\r\nCheck Wi-Fi and run folio on the NUC.\r\nTwo-finger tap for the terminal menu.")
+				fmt.Print("\x1b[?25l\x1b[2J\x1b[HConsola Ink · Waiting for the NUC\r\n\r\nCheck Wi-Fi and run consola on the NUC.\r\nTwo-finger tap for the terminal menu.")
 			}
 			offline = true
 			g.before = nil

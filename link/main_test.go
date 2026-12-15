@@ -27,7 +27,7 @@ func TestMirror(t *testing.T) {
 		t.Fatal(err)
 	}
 	source := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Header.Get("X-Folio") != "1" || r.URL.Path != "/screen" {
+		if r.Header.Get("X-Consola") != "1" || r.URL.Path != "/screen" {
 			t.Error("wrong upstream request")
 		}
 		w.Header().Set("Content-Type", "text/plain")

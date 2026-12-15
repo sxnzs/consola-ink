@@ -1,0 +1,17 @@
+[Unit]
+Description=Consola Ink persistent terminal
+StartLimitIntervalSec=0
+
+[Service]
+Type=forking
+WorkingDirectory=%h
+Environment=PATH=%h/.local/share/consola/runtime:%h/.local/bin:/usr/local/bin:/usr/bin
+Environment=TERM=xterm-256color
+PIDFile=%t/consola-session.pid
+ExecStart=/bin/sh -c 'exec tmux -u -S "%t/consola.sock" -f "%h/.local/share/consola/runtime/tmux.conf" new-session -d -P -F "#{pid}" -s work -x 88 -y 28 > "%t/consola-session.pid"'
+Restart=always
+RestartSec=2s
+UMask=0077
+
+[Install]
+WantedBy=default.target

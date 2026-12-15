@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-app=/mnt/us/extensions/folio
+app=/mnt/us/extensions/consola
 term=/mnt/us/extensions/kterm
 cd "$term"
 for binary in "$term/bin/kterm" "$app/display"; do

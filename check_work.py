@@ -13,13 +13,13 @@ with sync_playwright() as playwright:
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     app = subprocess.Popen(
-        [ROOT / "target/release/folio", "--work"], cwd=ROOT, stderr=subprocess.PIPE
+        [ROOT / "target/release/consola", "--work"], cwd=ROOT, stderr=subprocess.PIPE
     )
     control = [
         "kitten",
         "@",
         "--to",
-        f"unix:{os.environ['XDG_RUNTIME_DIR']}/folio-{app.pid}.sock",
+        f"unix:{os.environ['XDG_RUNTIME_DIR']}/consola-{app.pid}.sock",
     ]
     try:
         startup = app.stderr.readline()
@@ -31,16 +31,16 @@ with sync_playwright() as playwright:
         assert page.request.post(URL + "screen").status == 405
         assert (
             page.request.get(
-                URL + "screen", headers={"Host": "invalid.test", "X-Folio": "1"}
+                URL + "screen", headers={"Host": "invalid.test", "X-Consola": "1"}
             ).status
             == 403
         )
         subprocess.run(
-            [*control, "send-text", "echo FOLIO-(math 19 + 23)\\r"],
+            [*control, "send-text", "echo CONSOLA-(math 19 + 23)\\r"],
             check=True,
             timeout=4,
         )
-        expect(output).to_contain_text("FOLIO-42", timeout=6000)
+        expect(output).to_contain_text("CONSOLA-42", timeout=6000)
         expect(page.locator("#cursor")).to_be_visible()
         subprocess.run(
             [
@@ -52,7 +52,7 @@ with sync_playwright() as playwright:
             timeout=4,
         )
         expect(output).to_contain_text("DISPLAY-26", timeout=6000)
-        expect(output).not_to_contain_text("FOLIO-42")
+        expect(output).not_to_contain_text("CONSOLA-42")
         for w, h in [(600, 800), (1204, 1280), (800, 600)]:
             page.set_viewport_size({"width": w, "height": h})
             page.wait_for_function(

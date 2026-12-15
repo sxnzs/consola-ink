@@ -72,7 +72,7 @@ func mirror(local string) http.Handler {
 			w.WriteHeader(http.StatusInternalServerError)
 			return
 		}
-		req.Header.Set("X-Folio", "1")
+		req.Header.Set("X-Consola", "1")
 		resp, err := source.Do(req)
 		if err != nil {
 			w.WriteHeader(http.StatusServiceUnavailable)
@@ -115,7 +115,7 @@ func run(mode, addr string) error {
 
 func main() {
 	if len(os.Args) != 3 || (os.Args[1] != "serve" && os.Args[1] != "view") {
-		fmt.Fprintln(os.Stderr, "usage: folio-link serve|view ADDRESS:PORT")
+		fmt.Fprintln(os.Stderr, "usage: consola-link serve|view ADDRESS:PORT")
 		os.Exit(2)
 	}
 	if err := run(os.Args[1], os.Args[2]); err != nil {

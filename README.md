@@ -1,8 +1,12 @@
-# Folio
+<img src="assets/consola.svg" width="80" alt="">
+
+# Consola Ink
+
+**Your terminal, on E Ink.**
 
 Use a Kindle as a live, read-only terminal display. Type on your Linux machine, then watch the prompt, cursor and command output update on E Ink. Close the desktop window and the shell keeps running.
 
-Folio mirrors one terminal pane. It doesn't extend your desktop or give the Kindle a remote shell.
+Consola Ink mirrors one terminal pane. It doesn't extend your desktop or give the Kindle a remote shell.
 
 ## Try it without a Kindle
 
@@ -19,18 +23,18 @@ Open [the terminal preview](http://127.0.0.1:8080/kindle.html?terminal) or [the 
 
 Follow [the setup guide](docs/setup.md) for a Linux host and a Paperwhite 5 with kterm and a working script launcher.
 
-- Open **Folio** on the desktop or run `folio` to attach to the work session. Run a shell command, editor or coding agent there.
-- Open **Folio** in the Kindle Library on the same Wi-Fi network. The viewer retries automatically after a connection loss.
-- Press **Ctrl+B**, then **D**, to detach without ending the session. Run `folio` again to resume.
-- Use `folio status` to inspect the services. **`folio stop` ends the session and its running programs.** Rebooting also starts a fresh shell.
+- Open **Consola Ink** on the desktop or run `consola` to attach to the work session. Run a shell command, editor or coding agent there.
+- Open **Consola Ink** in the Kindle Library on the same Wi-Fi network. The viewer retries automatically after a connection loss.
+- Press **Ctrl+B**, then **D**, to detach without ending the session. Run `consola` again to resume.
+- Use `consola status` to inspect the services. **`consola stop` ends the session and its running programs.** Rebooting also starts a fresh shell.
 
 ## How the connection works
 
 | Component | Role |
 | --- | --- |
-| `folio-session` | Runs a dedicated tmux server and an 88 × 28 Fish terminal. |
-| `folio-work` | Reads the active pane and cursor. Serves the local browser view at `127.0.0.1:8731`. |
-| `folio-link` | Relays the screen over TLS 1.3 on port 8732. Both devices verify their paired certificates. |
+| `consola-session` | Runs a dedicated tmux server and an 88 × 28 Fish terminal. |
+| `consola-work` | Reads the active pane and cursor. Serves the local browser view at `127.0.0.1:8731`. |
+| `consola-link` | Relays the screen over TLS 1.3 on port 8732. Both devices verify their paired certificates. |
 | Kindle viewer | Polls over Wi-Fi and rewrites changed rows in kterm. An unchanged screen returns no frame body. |
 
 Only the relay should be reachable over the LAN. Keep the browser endpoint on loopback: local processes can read it without a certificate. Treat the paired Kindle like a second monitor when displaying sensitive text.

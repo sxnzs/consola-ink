@@ -1,14 +1,14 @@
 #!/bin/bash
 set -euo pipefail
-runtime="$HOME/.local/share/folio/runtime"
-socket="${XDG_RUNTIME_DIR:?}/folio.sock"
-services=(folio-session.service folio-work.service folio-link.service)
+runtime="$HOME/.local/share/consola/runtime"
+socket="${XDG_RUNTIME_DIR:?}/consola.sock"
+services=(consola-session.service consola-work.service consola-link.service)
 case "${1:-open}" in
 status) exec systemctl --user --no-pager status "${services[@]}" ;;
 stop) exec systemctl --user stop "${services[@]}" ;;
 open) ;;
 *)
-    echo 'Usage: folio [open|status|stop]' >&2
+    echo 'Usage: consola [open|status|stop]' >&2
     exit 2
     ;;
 esac
@@ -20,6 +20,6 @@ attach=("$runtime/tmux" -u -N -S "$socket" attach-session -t '=work')
 if [[ -t 0 && -t 1 && -z ${TMUX:-} ]]; then
     exec "${attach[@]}"
 fi
-exec kitty --config NONE --title 'Folio · Work' -o 'font_family=Berkeley Mono Variable' \
+exec kitty --config NONE --title 'Consola Ink · Work' -o 'font_family=Berkeley Mono Variable' \
     -o font_size=14 -o window_padding_width=8 -o background=#111315 -o foreground=#efefeb \
     -o cursor_blink_interval=0 "${attach[@]}"

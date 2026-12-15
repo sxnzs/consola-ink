@@ -126,7 +126,7 @@ async fn snapshot_page() -> io::Result<String> {
 
 async fn demo() -> io::Result<String> {
     let agent = pane("OpenCode", include_bytes!("demo.txt")).await?;
-    let shell = pane("Shell", b"$ pwd\n/home/dev/projects/folio\n\n$ git status -sb\n## main\n M src/reader.js\n M tests/reader.js\n\n$ git diff --stat\n src/reader.js   | 14 ++++++++++----\n tests/reader.js |  6 ++++++\n\n 2 files changed\n 16 insertions, 4 deletions\n\n$ ").await?;
+    let shell = pane("Shell", b"$ pwd\n/home/dev/projects/consola\n\n$ git status -sb\n## main\n M src/reader.js\n M tests/reader.js\n\n$ git diff --stat\n src/reader.js   | 14 ++++++++++----\n tests/reader.js |  6 ++++++\n\n 2 files changed\n 16 insertions, 4 deletions\n\n$ ").await?;
     let mut log = String::from("$ npm test\n\n");
     for size in [14, 16, 18, 20, 22, 24] {
         for width in [320, 400, 600, 758, 800, 1072] {
@@ -157,7 +157,7 @@ async fn snapshot(source: &Source) -> io::Result<String> {
 
 fn check_reader(headers: &HeaderMap) -> Result<(), StatusCode> {
     if headers.get(header::HOST).and_then(|v| v.to_str().ok()) != Some(ADDRESS)
-        || headers.get("x-folio").and_then(|v| v.to_str().ok()) != Some("1")
+        || headers.get("x-consola").and_then(|v| v.to_str().ok()) != Some("1")
     {
         return Err(StatusCode::FORBIDDEN);
     }
@@ -207,7 +207,7 @@ async fn main() -> io::Result<()> {
         }
         _ => {
             return Err(io::Error::other(
-                "usage: folio --work | --session SOCKET | --demo | --snapshot | --stdin NAME | --rex BLOCK [BLOCK [BLOCK]]",
+                "usage: consola --work | --session SOCKET | --demo | --snapshot | --stdin NAME | --rex BLOCK [BLOCK [BLOCK]]",
             ));
         }
     };
@@ -227,6 +227,6 @@ async fn main() -> io::Result<()> {
             *state.lock().unwrap() = next;
         }
     });
-    eprintln!("Folio · read-only · http://{ADDRESS}/");
+    eprintln!("Consola Ink · read-only · http://{ADDRESS}/");
     axum::serve(listener, app).await
 }
