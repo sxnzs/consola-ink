@@ -1,4 +1,4 @@
-.PHONY: build host kindle demo check
+.PHONY: build host kindle demo check replay
 
 build: host kindle
 
@@ -15,7 +15,11 @@ demo:
 	mkdir -p target/preview
 	target/debug/consola --demo > target/preview/index.html
 	target/debug/consola --snapshot < src/demo.txt > target/preview/terminal.html
-	cp preview/kindle.html target/preview/kindle.html
+	cp preview/kindle.html preview/landscape.html target/preview/
+	python3 replay.py --preview > target/preview/pages.js
+
+replay: host
+	cd link && CONSOLA_REPLAY=1 go test -count=1 -run '^TestReplay$$' -v .
 
 check:
 	cargo test --locked

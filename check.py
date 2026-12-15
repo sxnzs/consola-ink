@@ -44,6 +44,25 @@ with sync_playwright() as playwright:
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
         try:
             url = f"http://127.0.0.1:{httpd.server_port}/"
+            landscape = browser.new_page(device_scale_factor=2)
+            landscape.on("pageerror", lambda e: errors.append(str(e)))
+            landscape.goto(url + "landscape.html")
+            paper = landscape.locator("canvas")
+            assert paper.evaluate("c => [c.width, c.height]") == [1648, 1236]
+            for width, height in [(1648, 1236), (600, 800), (320, 480)]:
+                landscape.set_viewport_size({"width": width, "height": height})
+                box = paper.bounding_box()
+                assert 0 < box["width"] <= width and box["height"] <= height
+                assert abs(box["width"] / box["height"] - 4 / 3) < 0.01
+                assert landscape.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                for name in ["Diff", "Log", "Grid", "Prompt"]:
+                    landscape.get_by_role("button", name=name).click()
+                    assert paper.get_attribute("aria-label").startswith(name + ":")
+                if width == 600:
+                    landscape.screenshot(path=ART / "landscape.png", scale="css")
+            landscape.goto(url + "landscape.html?cols=87&rows=28")
+            expect(landscape.locator("#fit")).to_contain_text("Grid clipped")
+            landscape.close()
             snapshot = subprocess.check_output(
                 [BIN, "--snapshot"],
                 input=b"$ echo test\n</script><script>bad()</script>\n",

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Consola Ink · Paperwhite 5</title>
+<link rel="icon" href="data:,">
+<style>
+* { box-sizing:border-box }
+body { margin:0; min-height:100dvh; display:grid; place-items:center; padding:14px;
+  background:radial-gradient(ellipse at top left,#39423e,#171c1b 85%); color:#eeeae0; font:14px system-ui,sans-serif }
+main { width:min(100%, 1740px, max(260px, (100dvh - 152px) * 1.4)); min-width:0 }
+header, footer, nav { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px }
+header, footer { padding:12px 2px; color:#c9cec6; font-size:12px }
+strong { color:#faf8ed; letter-spacing:.04em; font-size:15px }
+figure { margin:0; padding:3% 4% 3% 3%; background:linear-gradient(115deg,#282a29,#111211);
+  border:1px solid #525551; border-radius:4% / 5%; box-shadow:inset 1px 1px 2px #ffffff29,0 10px 28px #0006 }
+canvas { display:block; width:100%; height:auto; box-shadow:0 0 0 3px #111; border-radius:2px }
+nav { gap:3px }
+button { font:inherit; color:inherit; border:1px solid transparent; background:transparent; border-radius:5px; padding:8px 12px; cursor:pointer }
+button:hover { border-color:#b9c1ba }
+button[aria-pressed=true] { color:#14201c; background:#dee4d9 }
+#fit[data-clipped=true] { color:#ffbe95 }
+</style>
+<main>
+  <header><strong>Consola Ink</strong><span>Paperwhite 5 · Layout preview</span></header>
+  <figure><canvas width="1648" height="1236" role="img"></canvas></figure>
+  <footer><nav aria-label="Sample screen"></nav><span id="fit"></span></footer>
+</main>
+<script src="pages.js"></script>
+<script>
+'use strict';
+const canvas = document.querySelector('canvas'), pen = canvas.getContext('2d');
+const nav = document.querySelector('nav'), fit = document.querySelector('#fit');
+const params = new URLSearchParams(location.search);
+function dimension(name, fallback, max) {
+  const n = Number(params.get(name));
+  return Number.isInteger(n) && n > 0 && n <= max ? n : fallback;
+}
+const cols = dimension('cols', 88, 1000), rows = dimension('rows', 28, 500);
+const w = canvas.width / cols, h = canvas.height / rows;
+const clipped = cols < 88 || rows < 28;
+fit.dataset.clipped = clipped;
+fit.textContent = `${cols} × ${rows} cells · ${clipped ? 'Grid clipped' : 'Approximate fit'}`;
+const glyphs = new Intl.Segmenter('en', {granularity:'grapheme'});
+function show(page) {
+  for (const button of nav.children) button.setAttribute('aria-pressed', button.textContent === page.title);
+  canvas.setAttribute('aria-label', page.title + ': ' + page.lines.join('\n'));
+  pen.fillStyle = '#e6e6de';
+  pen.fillRect(0, 0, canvas.width, canvas.height);
+  pen.fillStyle = '#151614';
+  pen.font = `${Math.min(w * 1.62, h * .83)}px 'DejaVu Sans Mono', monospace`;
+  pen.textBaseline = 'middle';
+  // Like the viewer, keep the cursor in view when the terminal is too short.
+  const top = Math.max(0, page.row - rows);
+  page.lines.slice(top, top + rows).forEach((line, y) => {
+    let x = 0;
+    for (const {segment} of glyphs.segment(line)) {
+      const cells = segment === '界' ? 2 : 1; // Only wide glyph in the fixture.
+      if (x + cells > cols) break;
+      pen.fillText(segment, x * w, (y + .5) * h, cells * w);
+      x += cells;
+    }
+  });
+  if (page.col <= cols) pen.fillRect((page.col - 1) * w, (page.row - top) * h - 4, w, 3);
+}
+for (const page of pages) {
+  const button = document.createElement('button');
+  button.textContent = page.title;
+  button.onclick = () => show(page);
+  nav.append(button);
+}
+show(pages[0]);
+</script>
+</html>
