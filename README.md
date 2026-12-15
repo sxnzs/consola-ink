@@ -10,7 +10,7 @@ Consola Ink mirrors one terminal pane. It doesn't extend your desktop or give th
 
 ## Try it without a Kindle
 
-Install Rust with Cargo, Make and the [Blood tools](https://blood-lang.org/) `bawk` and `bjq`. Run these commands from the project root:
+Install Rust with Cargo, Python 3, Make and the [Blood tools](https://blood-lang.org/) `bawk` and `bjq`. Run these commands from the project root:
 
 ```sh
 make demo
@@ -18,6 +18,8 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory target/preview
 ```
 
 Open [the terminal preview](http://127.0.0.1:8080/kindle.html?terminal) or [the pane switcher](http://127.0.0.1:8080/kindle.html). Both use sample output. Tap the text to toggle controls.
+
+The [Paperwhite 5 landscape preview](http://127.0.0.1:8080/landscape.html) shows an 88 × 28 prompt, diff, log and alignment grid. It approximates the layout, not physical ink or refresh speed.
 
 ## Use it at your desk
 
@@ -42,6 +44,8 @@ Only the relay should be reachable over the LAN. Keep the browser endpoint on lo
 ## Development
 
 `make build` builds the Rust host, Go relay and ARMv7 viewer. `make check` runs the Rust and Go tests, ShellCheck and desktop entry validation. See [setup and testing](docs/setup.md) for dependencies and browser checks.
+
+`make replay` compares stock polling with an experimental burst cadence in a disposable session. See [performance experiments](docs/setup.md#performance-experiments) for isolation requirements, on-device comparison and rollback. Burst mode is off by default.
 
 ## License
 
