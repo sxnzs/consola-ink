@@ -1,0 +1,10 @@
+[package]
+name = "folio"
+version = "0.1.0"
+edition = "2024"
+description = "A read-only E Ink display for a persistent Linux terminal"
+publish = false
+
+[dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
+tokio = { version = "1", features = ["rt", "net", "macros", "time", "process", "io-util"] }

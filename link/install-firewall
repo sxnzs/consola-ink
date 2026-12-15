@@ -1,0 +1,32 @@
+#!/bin/bash
+set -euo pipefail
+PATH=/usr/bin
+if (($# != 3)) || [[ ! $1 =~ ^[a-zA-Z][a-zA-Z0-9_-]{0,14}$ ||
+    ! $2 =~ ^[0-9]+(\.[0-9]+){3}$ || ! $3 =~ ^[0-9]+(\.[0-9]+){3}$ ]]; then
+    echo 'Usage: install-firewall WIFI_INTERFACE KINDLE_IPV4 HOST_IPV4' >&2
+    exit 2
+fi
+if ((EUID != 0)); then
+    echo 'Run this installer with sudo to allow the paired Kindle on the home Wi-Fi.' >&2
+    exit 1
+fi
+file=/etc/systemd/system/nftables.service.d/folio.conf
+rule="insert rule inet filter input iifname $1 ip saddr $2 ip daddr $3 tcp dport 8732 ct state new accept"
+settings=$(printf '[Service]\nExecStartPost=/usr/bin/nft %s\n' "$rule")
+if [[ -e $file || -L $file ]]; then
+    if [[ -L $file || $(<"$file") != "$settings" ]]; then
+        echo "Refusing to replace an unrelated file: $file" >&2
+        exit 1
+    fi
+fi
+nft -c "$rule"
+install -d -m755 "${file%/*}"
+if [[ ! -e $file ]]; then
+    install -m644 /dev/stdin "$file" <<<"$settings"
+fi
+systemctl daemon-reload
+current=$(nft -nn list chain inet filter input)
+if ! grep -Fq "iifname \"$1\" ip saddr $2 ip daddr $3 tcp dport 8732 ct state new accept" <<<"$current"; then
+    nft "$rule"
+fi
+nft -nn list chain inet filter input | grep -F 'tcp dport 8732 '

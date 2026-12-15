@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>Folio — Kindle preview</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; height:100dvh; overflow:hidden; display:grid; place-items:center; background:radial-gradient(ellipse at 10% 0%, #787e78 0%, #484f4b 46%, #222928 100%); }
+body:before, main:before { content:''; position:absolute; inset:0; pointer-events:none; border-radius:inherit; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='190'%3E%3Cfilter id='g'%3E%3CfeTurbulence baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23g)' d='M0 0h190v190H0z'/%3E%3C/svg%3E"); opacity:.18; mix-blend-mode:overlay }
+main { position:absolute; width:698px; height:942px; padding:51px 49px 91px; border-radius:39px;
+ background:linear-gradient(130deg,#303234,#191b1c 37%,#1c1d1f 65%,#131516);
+ box-shadow:inset 1px 2px 2px #85878a,inset -1px -2px 2px #080909,inset 0 0 0 5px #222425,inset 0 0 0 6px #101011,inset 0 0 0 7px #ffffff0a,0 3px 2px #121313,1px 6px 2px #070909,3px 9px 9px #0009,12px 27px 30px -8px #0009,32px 56px 78px -14px #0007; }
+main:before { opacity:.1 }
+section { position:relative; width:600px; height:800px; border-radius:3px; overflow:hidden; background:#e1e1d9; box-shadow:0 -2px 1px #000a,0 2px 1px #ffffff26,0 0 0 2px #0c0e0f; }
+section:after { content:''; position:absolute; inset:0; pointer-events:none; background:linear-gradient(128deg,#fff1,transparent 36%,#25251508); box-shadow:inset 2px 3px 7px #10101052,inset 0 0 15px #0001 }
+iframe { border:0; display:block; width:600px; height:800px; mix-blend-mode:multiply; filter:contrast(.94) }
+span { position:absolute; bottom:30px; left:0; right:0; text-align:center; font:400 32px/36px 'Inter',sans-serif; letter-spacing:-1.6px; color:#676868; text-shadow:0 -1px 1px #000,0 1px #ffffff12; user-select:none }
+</style>
+</head>
+<body>
+<main aria-label="E-reader simulation">
+<section><iframe title="Folio terminal preview"></iframe></section>
+<span aria-hidden="true">kindle</span>
+</main>
+<script>
+const terminal = location.search === '?terminal';
+if (terminal) document.title = 'Terminal — Kindle preview';
+document.querySelector('iframe').src = terminal ? 'terminal.html' : 'index.html';
+function fit() {
+  const scale = Math.min((innerWidth - 24) / 698, innerHeight / 1040, 1.35);
+  document.querySelector('main').style.transform = 'scale(' + scale + ')';
+}
+fit();
+window.addEventListener('resize', fit);
+</script>
+</body>
+</html>

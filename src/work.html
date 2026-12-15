@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>Folio · Live display</title>
+<style>
+body { margin:0; color:#111; background:#fff; overflow:hidden }
+main { position:absolute; left:10px; top:10px; font:16px/1.25 'Berkeley Mono Variable','DejaVu Sans Mono',monospace; font-variant-ligatures:none }
+pre { font:inherit; margin:0; white-space:pre; display:inline-block; min-width:60ch; vertical-align:top }
+#cursor { position:absolute; width:1ch; height:1.25em; box-sizing:border-box; border-bottom:.14em solid; pointer-events:none }
+#notice { margin:0; position:absolute; bottom:0; right:0; padding:.5em; font:16px monospace; color:white; background:#111 }
+@media (prefers-color-scheme:dark) { body { background:#111315; color:#efefeb } #notice { background:#efefeb; color:#111315 } }
+</style>
+</head>
+<body>
+<main aria-label="Read-only terminal display"><pre id="screen"></pre><span id="cursor" hidden></span></main>
+<p id="notice" role="status">Connecting to Folio · Work…</p>
+<script>
+(function () {
+  'use strict';
+  var grid = document.querySelector('main');
+  var output = document.getElementById('screen');
+  var cursor = document.getElementById('cursor');
+  var notice = document.getElementById('notice');
+  var previous = null, rows = 1, widest = 0;
+
+  function fit() {
+    grid.style.fontSize = '16px';
+    widest = Math.max(widest, grid.scrollWidth);
+    var width = (window.innerWidth - 20) / widest;
+    var height = (window.innerHeight - 20) / (rows * 20);
+    grid.style.fontSize = Math.max(1, Math.floor(16 * Math.min(width, height))) + 'px';
+  }
+
+  function draw(frame) {
+    if (frame === previous) return;
+    var pos = frame.match(/\x1b\[\?25([hl])\x1b\[(\d+);(\d+)H/);
+    var text = frame.split('\x1b')[0].replace(/\r\n?/g, '\n');
+    var count = text.split('\n').length - 1;
+    if (count !== rows) widest = 0;
+    rows = Math.max(1, count, pos ? Number(pos[2]) : 1);
+    output.textContent = text;
+    cursor.hidden = !pos || pos[1] !== 'h';
+    if (!cursor.hidden) {
+      cursor.style.top = ((Number(pos[2]) - 1) * 1.25) + 'em';
+      cursor.style.left = (Number(pos[3]) - 1) + 'ch';
+    }
+    fit();
+    previous = frame;
+  }
+
+  function poll() {
+    var req = new XMLHttpRequest();
+    req.open('GET', '/screen', true);
+    req.setRequestHeader('X-Folio', '1');
+    req.timeout = 4000;
+    req.onreadystatechange = function () {
+      if (req.readyState !== 4) return;
+      if (req.status === 200) {
+        draw(req.responseText);
+        notice.hidden = true;
+      } else {
+        previous = null;
+        output.textContent = '';
+        cursor.hidden = true;
+        notice.textContent = 'Terminal disconnected · retrying';
+        notice.hidden = false;
+      }
+      window.setTimeout(poll, req.status !== 200 || document.hidden ? 2000 : 250);
+    };
+    req.send();
+  }
+  window.onresize = function () { widest = 0; fit(); };
+  poll();
+}());
+</script>
+</body>
+</html>

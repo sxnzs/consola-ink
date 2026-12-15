@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Folio · Terminal reader</title>
+<link rel="icon" href="data:,">
+<style>
+* { box-sizing:border-box }
+body { margin:0; color:#111; background:white; font:16px Arial,sans-serif }
+main { position:absolute; top:0; bottom:0; left:0; right:0; max-width:860px; margin:auto; min-height:330px; padding:0 4% }
+header,footer,nav { display:table; width:100%; table-layout:fixed }
+header { height:78px }
+header>div,nav>div,footer>div { display:table-cell; vertical-align:middle }
+.brand { font:bold 32px Georgia,serif; letter-spacing:-1.5px; white-space:nowrap }
+.mark { display:inline-block; position:relative; width:25px; height:25px; margin:0 12px 0 2px; border:3px solid; border-radius:2px; vertical-align:-1px; box-shadow:4px 4px 0 -2px white, 4px 4px }
+.mark:before { content:'>'; position:absolute; top:-1px; left:2px; font:bold 17px monospace }
+.mark:after { content:''; width:6px; height:2px; background:currentColor; position:absolute; bottom:3px; right:2px }
+.tools { width:162px; text-align:right; white-space:nowrap }
+button { border:0; border-radius:0; color:inherit; background:transparent; cursor:pointer; font:bold 16px Arial,sans-serif; min-height:48px; padding:0; width:100% }
+button:focus-visible { outline:3px dashed; outline-offset:-5px }
+button:disabled { opacity:.45; cursor:default }
+.tools button { width:48px; font-size:18px }
+#invert { font-size:25px; vertical-align:-1px }
+#mode { font:bold 12px monospace; letter-spacing:1px; margin-left:13px; vertical-align:4px }
+nav,footer { border:2px solid }
+nav>div+div,footer>div+div { border-left:2px solid }
+nav button { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; padding:0 6px }
+button[aria-pressed=true] { color:white; background:#111 }
+#screen { overflow:auto; white-space:pre-wrap; word-wrap:break-word; overflow-wrap:anywhere; tab-size:4; font:18px/1.4 'Berkeley Mono Variable','DejaVu Sans Mono',monospace; margin:0; scrollbar-width:none }
+#screen::-webkit-scrollbar { display:none }
+.single main,.plain main { max-width:none }
+.plain main { min-height:0; padding:16px }
+@media(max-width:480px){ .plain main { padding:10px } }
+.plain header,.plain nav,.plain #bottom,.plain #position { display:none }
+.plain #meta { position:absolute; bottom:0; right:0; padding:0; background:inherit }
+.plain #status { display:none }
+.plain #status.notice { display:block; padding:5px 10px; color:white; background:#111 }
+.plain #screen:focus { outline-offset:3px }
+#screen b { font-weight:700 }
+#meta { padding:19px 0 14px; line-height:18px; font:bold 13px/18px monospace; letter-spacing:1px; text-transform:uppercase }
+#position { float:right }
+#bottom { position:absolute; bottom:20px; left:4%; right:4% }
+.dark { background:#111; color:white }
+.dark button[aria-pressed=true] { color:#111; background:white }
+.dark .mark { box-shadow:4px 4px 0 -2px #111,4px 4px }
+@media(min-width:935px){ main{padding:0 38px} #bottom{left:38px;right:38px} }
+@media(max-width:480px){ header{height:62px} .brand{font-size:25px} .tools{width:135px} .tools button{width:42px} #mode{font-size:10px;margin-left:7px} .mark{margin-right:9px;width:22px;height:22px} .mark:before{font-size:14px} button{font-size:14px} #meta{font-size:11px;padding:13px 0 10px} #bottom{bottom:12px} }
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><span class="mark" aria-hidden="true"></span>Folio<span id="mode"></span></div><div class="tools"><button id="smaller" aria-label="Smaller type">A−</button><button id="larger" aria-label="Larger type">A+</button><button id="invert" aria-label="Invert colors">◐</button></div></header>
+<nav id="tabs" aria-label="Terminal panes"></nav>
+<div id="meta"><span id="position"></span><span id="status" role="status">Connecting</span></div>
+<pre id="screen" tabindex="0" aria-label="Terminal output"></pre>
+<div id="bottom"><footer>
+<div><button id="prev">‹ Previous</button></div><div><button id="next">Next ›</button></div><div><button id="latest">Latest ↓</button></div>
+</footer></div>
+</main>
+<script>
+(function () {
+  'use strict';
+  var demo = /*DEMO*/null;
+  var plain = false;
+  function el(id) { return document.getElementById(id); }
+  var screen = el('screen'), tabs = el('tabs'), panes = [], selected = 0;
+  var adjustment = 0;
+  var following = true, shown = null, online = false, step = 1;
+  el('mode').textContent = demo ? 'DEMO' : 'READ ONLY';
+  function setText(node, text) { if (node.textContent !== text) node.textContent = text; }
+  function end() { return Math.max(0, screen.scrollHeight - screen.clientHeight); }
+  function update() {
+    var top = screen.scrollTop, more = top < end() - 1;
+    if (el('prev').disabled !== (top < 1)) el('prev').disabled = top < 1;
+    if (el('next').disabled === more) el('next').disabled = !more;
+    if (el('latest').getAttribute('aria-pressed') !== String(following))
+      el('latest').setAttribute('aria-pressed', String(following));
+    setText(el('position'), (more ? Math.floor((screen.clientHeight + top) / screen.scrollHeight * 100) : 100) + '%');
+    var state = following ? (demo ? 'Sample output' : 'Following') : 'Paused';
+    if (!online) state = 'Offline · retrying';
+    else if (!following && panes[selected].text !== shown) state = 'New output · paused';
+    el('status').className = !online || !following ? 'notice' : '';
+    setText(el('status'), state);
+  }
+  function layout() {
+    var width = window.innerWidth;
+    var base = width < 480 ? 15 : 18;
+    if (plain || panes.length === 1) {
+      var minimum = Math.min(18, Math.round(width / 26));
+      var desktop = Math.min(width / 50, window.innerHeight / 32);
+      base = Math.max(13, minimum, Math.min(34, Math.floor(desktop)));
+    }
+    var size = Math.max(13, Math.min(40, base + adjustment));
+    adjustment = size - base;
+    var line = Math.round(size * (plain ? 1.32 : 1.4));
+    var height = plain ? screen.parentNode.clientHeight - 2 * screen.offsetTop :
+      el('bottom').getBoundingClientRect().top - screen.getBoundingClientRect().top - 12;
+    var rows = Math.max(1, Math.floor(height / line));
+    step = Math.max(1, rows - 1) * line;
+    screen.style.fontSize = size + 'px';
+    screen.style.lineHeight = line + 'px';
+    screen.style.height = rows * line + 'px';
+    el('smaller').disabled = size <= 13;
+    el('larger').disabled = size >= 40;
+    if (following) screen.scrollTop = end();
+    update();
+  }
+  function render() {
+    var text = panes[selected].text;
+    if (following && text !== shown) {
+      shown = text;
+      var rows = (text.replace(/\n$/, '') || 'Waiting for output…').split('\n');
+      var fragment = document.createDocumentFragment();
+      for (var i = 0; i < rows.length; i++) {
+        var row = document.createElement(/^([$>]|OpenCode$)/.test(rows[i]) ? 'b' : 'span');
+        row.textContent = rows[i] + (i + 1 === rows.length ? '' : '\n');
+        fragment.appendChild(row);
+      }
+      screen.textContent = '';
+      screen.appendChild(fragment);
+      screen.scrollTop = end();
+    }
+    update();
+  }
+  function latest() { following = true; render(); screen.scrollTop = end(); update(); }
+  function choose(index) {
+    selected = index;
+    var buttons = tabs.getElementsByTagName('button');
+    for (var i = 0; i < buttons.length; i++) buttons[i].setAttribute('aria-pressed', String(i === index));
+    latest();
+  }
+  function addTab(item, i) {
+    var cell = document.createElement('div'), button = document.createElement('button');
+    button.textContent = item.name;
+    button.onclick = function () { choose(i); };
+    cell.appendChild(button); tabs.appendChild(cell);
+  }
+  function receive(data) {
+    if (!data.length) throw new Error('No panes');
+    for (var i = 0; i < data.length; i++) {
+      if (typeof data[i].name !== 'string' || typeof data[i].text !== 'string') throw new Error('Invalid pane');
+    }
+    online = true;
+    var changed = data.length !== panes.length;
+    for (var j = 0; !changed && j < data.length; j++) changed = data[j].name !== panes[j].name;
+    panes = data;
+    if (changed) {
+      tabs.textContent = '';
+      for (var k = 0; k < panes.length; k++) addTab(panes[k], k);
+      setPlain(panes.length === 1); choose(0);
+    } else render();
+  }
+  function poll() {
+    var request = new XMLHttpRequest();
+    request.open('GET', '/panes', true);
+    request.timeout = 8000;
+    request.setRequestHeader('X-Folio', '1');
+    request.onreadystatechange = function () {
+      if (request.readyState !== 4) return;
+      try {
+        if (request.status !== 200) throw new Error('Unavailable');
+        receive(JSON.parse(request.responseText));
+      } catch (e) { online = false; update(); }
+      window.setTimeout(poll, online ? 3000 : 6000);
+    };
+    request.send();
+  }
+  function setPlain(value) {
+    plain = value;
+    document.documentElement.className = plain ? 'plain' : (panes.length === 1 ? 'single' : '');
+    screen.setAttribute('aria-label', 'Terminal output. Tap or press Enter to ' + (plain ? 'show' : 'hide') + ' controls.');
+    layout();
+  }
+  screen.onclick = function () {
+    if (!window.getSelection || window.getSelection().isCollapsed) setPlain(!plain);
+  };
+  function turn(direction) { following = false; screen.scrollTop += direction * step; update(); }
+  el('prev').onclick = function () { turn(-1); };
+  el('next').onclick = function () { turn(1); };
+  el('latest').onclick = latest;
+  el('larger').onclick = function () { adjustment++; layout(); };
+  el('smaller').onclick = function () { adjustment--; layout(); };
+  el('invert').onclick = function () { document.body.className = document.body.className ? '' : 'dark'; };
+  screen.onscroll = function () { if (screen.scrollTop < end() - 1) following = false; update(); };
+  window.onresize = layout;
+  document.onkeydown = function (event) {
+    if (event.keyCode === 13 && event.target === screen) setPlain(!plain);
+    else if (event.keyCode === 33) turn(-1);
+    else if (event.keyCode === 34) turn(1);
+    else if (event.keyCode === 35) latest();
+    else return;
+    event.preventDefault();
+  };
+  layout();
+  if (demo) receive(demo); else poll();
+}());
+</script>
+</body>
+</html>

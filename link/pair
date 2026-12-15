@@ -1,0 +1,13 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+dir=$1
+mkdir -m 700 "$dir"
+cd "$dir"
+for role in host display; do
+    if [[ $role == host ]]; then usage=serverAuth; else usage=clientAuth; fi
+    openssl req -x509 -newkey ed25519 -noenc -keyout "$role.key" -out "$role.crt" \
+        -subj "/CN=folio-$role" -addext "subjectAltName=DNS:folio-$role" \
+        -addext "basicConstraints=critical,CA:FALSE" -addext "keyUsage=critical,digitalSignature" \
+        -addext "extendedKeyUsage=$usage" -not_before 20250101000000Z -days 1825
+done

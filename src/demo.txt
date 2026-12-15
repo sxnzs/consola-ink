@@ -1,0 +1,20 @@
+$ opencode
+> Keep my place when new output arrives.
+
+OpenCode
+I'll pause updates while you're reading
+older output and add a way to catch up.
+
+  M  src/reader.js
+  M  tests/reader.js
+
+$ npm test
+
+  PASS  page through long output
+  PASS  hold position during refresh
+  PASS  resume at latest line
+
+3 passed, 0 failed
+
+Done. Open Tests and tap Previous to
+read back, then Latest to catch up.
