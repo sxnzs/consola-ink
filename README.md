@@ -45,4 +45,4 @@ Only the relay should be reachable over the LAN. Keep the browser endpoint on lo
 
 ## License
 
-No open-source license has been selected. Third-party programs and fonts are not bundled.
+Consola Ink is licensed under the [MIT License](LICENSE). Third-party programs and fonts are not bundled.
