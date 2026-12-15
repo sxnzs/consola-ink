@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestMirror(t *testing.T) {
@@ -67,6 +68,30 @@ func TestMirror(t *testing.T) {
 	source.Close()
 	if _, _, err := fetch(c, url, ""); err == nil {
 		t.Fatal("stale display")
+	}
+}
+
+func TestCadence(t *testing.T) {
+	for _, burst := range []bool{false, true} {
+		c := cadence{burst: burst}
+		for i, step := range []struct {
+			changed bool
+			err     error
+			ms      int
+		}{
+			{false, nil, 350}, {true, nil, 125}, {false, nil, 125},
+			{true, nil, 125}, {false, nil, 125}, {false, nil, 350},
+			{false, nil, 350}, {true, nil, 125}, {false, io.EOF, 3000},
+			{false, nil, 350}, {true, nil, 125},
+		} {
+			want := time.Duration(step.ms) * time.Millisecond
+			if !burst && step.err == nil {
+				want = 350 * time.Millisecond
+			}
+			if got := c.delay(step.changed, step.err); got != want {
+				t.Fatalf("burst=%t step %d: got %v, want %v", burst, i, got, want)
+			}
+		}
 	}
 }
 

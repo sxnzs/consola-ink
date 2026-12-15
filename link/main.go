@@ -100,7 +100,7 @@ func mirror(local string) http.Handler {
 	})
 }
 
-func run(mode, addr string) error {
+func run(mode, addr string, burst bool) error {
 	config, err := identity(mode == "serve")
 	if err != nil {
 		return err
@@ -110,15 +110,16 @@ func run(mode, addr string) error {
 			ReadTimeout: 6 * time.Second, WriteTimeout: 8 * time.Second, IdleTimeout: 20 * time.Second, MaxHeaderBytes: 8192}
 		return server.ListenAndServeTLS("", "")
 	}
-	return view(reader(config), "https://"+addr+"/screen")
+	return view(reader(config), "https://"+addr+"/screen", cadence{burst: burst})
 }
 
 func main() {
-	if len(os.Args) != 3 || (os.Args[1] != "serve" && os.Args[1] != "view") {
-		fmt.Fprintln(os.Stderr, "usage: consola-link serve|view ADDRESS:PORT")
+	burst := len(os.Args) == 4 && os.Args[1] == "view" && os.Args[3] == "--burst"
+	if !burst && (len(os.Args) != 3 || (os.Args[1] != "serve" && os.Args[1] != "view")) {
+		fmt.Fprintln(os.Stderr, "usage: consola-link serve ADDRESS:PORT | view ADDRESS:PORT [--burst]")
 		os.Exit(2)
 	}
-	if err := run(os.Args[1], os.Args[2]); err != nil {
+	if err := run(os.Args[1], os.Args[2], burst); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}

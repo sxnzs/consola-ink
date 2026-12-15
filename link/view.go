@@ -99,7 +99,28 @@ func fetch(client *http.Client, url, tag string) ([]byte, string, error) {
 	return data, resp.Header.Get("ETag"), err
 }
 
-func view(client *http.Client, url string) error {
+// A changed frame buys two short waits. Two consecutive 304s restore idle polling.
+type cadence struct {
+	burst bool
+	fast  int
+}
+
+func (c *cadence) delay(changed bool, err error) time.Duration {
+	if err != nil {
+		c.fast = 0
+		return 3 * time.Second
+	}
+	if c.burst && changed {
+		c.fast = 2
+	}
+	if c.fast > 0 {
+		c.fast--
+		return 125 * time.Millisecond
+	}
+	return 350 * time.Millisecond
+}
+
+func view(client *http.Client, url string, pace cadence) error {
 	resize := make(chan os.Signal, 1)
 	signal.Notify(resize, syscall.SIGWINCH)
 	defer signal.Stop(resize)
@@ -111,7 +132,7 @@ func view(client *http.Client, url string) error {
 	for {
 		data, next, err := fetch(client, url, tag)
 		tag = next
-		delay := 350 * time.Millisecond
+		delay := pace.delay(data != nil, err)
 		if err != nil {
 			if !offline {
 				fmt.Print("\x1b[?25l\x1b[2J\x1b[HConsola Ink · Waiting for the NUC\r\n\r\nCheck Wi-Fi and run consola on the NUC.\r\nTwo-finger tap for the terminal menu.")
@@ -119,7 +140,6 @@ func view(client *http.Client, url string) error {
 			offline = true
 			g.before = nil
 			tag = ""
-			delay = 3 * time.Second
 		} else if data != nil {
 			offline = false
 			if _, err := fmt.Print(g.draw(string(data))); err != nil {
